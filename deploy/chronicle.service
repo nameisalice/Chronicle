@@ -1,0 +1,16 @@
+[Unit]
+Description=Chronicle Memory System API
+After=network.target
+
+[Service]
+Type=simple
+User=chronicle
+WorkingDirectory=/opt/chronicle
+EnvironmentFile=/opt/chronicle/.env
+# Single worker required for SQLite WAL single-writer consistency
+ExecStart=/opt/chronicle/.venv/bin/uvicorn chronicle.api.main:app --host 127.0.0.1 --port 8787 --workers 1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

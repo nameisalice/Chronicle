@@ -1,0 +1,14 @@
+{
+  "display_name": "Chronicle Memory",
+  "loading_order": 20,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "nameisalice",
+  "version": "0.5.11",
+  "description": "Chronicle Next-Gen Memory System with Event-Sourced Knowledge Graph, Clock Authority, Anti-Omniscience, and Chronicle Studio.",
+  "minimum_client_version": "1.12.0",
+  "generate_interceptor": "chronicle_memory_intercept",
+  "auto_update": false
+}

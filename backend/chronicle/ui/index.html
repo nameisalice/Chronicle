@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicle Studio — Memory Graph &amp; Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ui/styles.css?v=0.5.11" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Chrome (48px) -->
+    <header class="top-chrome">
+      <div class="chrome-left">
+        <div class="chrome-cell brand-cell" id="brandHomeBtn" title="Chronicle Studio">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M8 1L14.5 8L8 15L1.5 8L8 1Z" stroke="#D94E2A"/>
+            <path d="M8 1V15" stroke="#D94E2A" stroke-opacity="0.5"/>
+            <rect x="6.5" y="6.5" width="3" height="3" fill="#EDE8DF" stroke="none"/>
+          </svg>
+          <span class="brand-title">Chronicle Studio</span>
+        </div>
+
+        <div class="chrome-cell" style="gap: 4px;">
+          <select id="chatSelect" class="db-select" aria-label="Select chat"></select>
+          <button id="btnDeleteChat" class="btn-icon btn-icon-danger" title="Delete selected chat permanently">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+              <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="chrome-cell hide-md">
+          <button id="clockPillBtn" class="clock-btn" title="Edit In-Game Clock &amp; Calendar">
+            <span id="clockSq" class="status-sq unset"></span>
+            <span id="clockPillText">Clock unset</span>
+          </button>
+        </div>
+
+        <div class="chrome-cell hide-md">
+          <button id="usagePillBtn" class="clock-btn" title="Chronicle LLM Token Usage (excludes RP chat) — click for breakdown">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0; color:var(--c-faction);">
+              <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+            </svg>
+            <span id="usagePillText">0 tok</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="chrome-center" role="tablist" aria-label="Primary views">
+        <button class="nav-tab tab-btn active" data-view="graph">
+          <span>Graph</span>
+          <span id="tabCountGraph" class="tab-count">0</span>
+        </button>
+        <button class="nav-tab tab-btn" data-view="timeline">
+          <span>Timeline</span>
+          <span id="tabCountTimeline" class="tab-count">0</span>
+        </button>
+        <button class="nav-tab tab-btn" data-view="matrix">
+          <span>Knowledge Matrix</span>
+          <span id="tabCountMatrix" class="tab-count">0</span>
+        </button>
+        <button class="nav-tab tab-btn" data-view="review">
+          <span>Review &amp; Trackers</span>
+          <span id="tabCountReview" class="tab-count alert hidden">0</span>
+        </button>
+        <button class="nav-tab tab-btn" data-view="power">
+          <span>Worlds &amp; Lab</span>
+          <span id="tabCountPower" class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <div class="chrome-right">
+        <div class="chrome-cell" style="gap: 6px;">
+          <button id="btnLiveToggle" class="btn live-btn active" title="Auto-refresh Studio when new memories arrive">
+            <span id="liveDot" class="live-dot"></span>
+            <span id="liveLabel" class="hide-md">Live</span>
+          </button>
+          <button id="btnAgentToggle" class="btn agent-toggle-btn" title="Open Archivist AI Agent">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">
+              <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>
+            </svg>
+            <span class="hide-md">Agent</span>
+          </button>
+          <button id="btnRefresh" class="btn btn-icon" title="Reload chat data">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+          </button>
+          <button id="btnAuth" class="btn" title="Server URL &amp; Bearer Token">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+              <circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>
+            </svg>
+            <span class="hide-md">Auth</span>
+          </button>
+          <button id="btnOpenCreate" class="btn btn-primary">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Create</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- VIEW 1: GRAPH -->
+      <section id="view-graph" class="tab-panel view-pane active">
+        <div class="graph-layout">
+          <!-- Left Docked Control Rail (260px) -->
+          <aside id="graphControls" class="control-rail">
+            <div class="rail-header">
+              <span class="rail-title">Graph Controls</span>
+              <button id="btnToggleControls" class="btn-icon" title="Collapse/Expand rail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="rail-body">
+              <div class="rail-section">
+                <div class="search-wrap">
+                  <input id="graphSearch" class="field-input" type="search" placeholder="Search nodes, aliases, keywords…" />
+                  <span class="kbd-hint">/</span>
+                </div>
+              </div>
+
+              <div class="rail-section">
+                <div class="section-label"><span>01 / PRESETS</span></div>
+                <div class="preset-grid">
+                  <button class="preset-btn" data-preset="social">Social</button>
+                  <button class="preset-btn" data-preset="world">World</button>
+                  <button class="preset-btn" data-preset="secrets">Secrets</button>
+                  <button class="preset-btn" data-preset="all">All</button>
+                </div>
+              </div>
+
+              <div class="rail-section">
+                <div class="section-label"><span>02 / NODE LAYERS</span></div>
+                <div id="nodeFilters" class="layer-list"></div>
+              </div>
+
+              <div class="rail-section">
+                <div class="section-label"><span>03 / EDGE LAYERS</span></div>
+                <div id="edgeFilters" class="layer-list"></div>
+              </div>
+
+              <div class="rail-section" style="border-bottom: none;">
+                <button id="btnToggleSim" class="section-label clickable" style="width:100%;">
+                  <span>04 / SIMULATION</span>
+                  <span id="simToggleGlyph" style="font-size:12px;">+</span>
+                </button>
+                <div id="simPanel" style="display:none; margin-top: 8px;">
+                  <div class="sim-range-row">
+                    <div class="sim-range-head"><span>Repulsion</span><span id="valRepel">260</span></div>
+                    <input id="sliderRepel" type="range" min="60" max="900" step="20" value="260" />
+                  </div>
+                  <div class="sim-range-row">
+                    <div class="sim-range-head"><span>Link Distance</span><span id="valLinkDist">125</span></div>
+                    <input id="sliderLinkDist" type="range" min="50" max="320" step="5" value="125" />
+                  </div>
+                  <div class="sim-range-row">
+                    <div class="sim-range-head"><span>Center Force</span><span id="valCenter">0.03</span></div>
+                    <input id="sliderCenter" type="range" min="0.005" max="0.12" step="0.005" value="0.03" />
+                  </div>
+                  <div class="sim-range-row">
+                    <div class="sim-range-head"><span>Node Scale</span><span id="valScale">1.0</span></div>
+                    <input id="sliderScale" type="range" min="0.6" max="1.8" step="0.1" value="1.0" />
+                  </div>
+                  <div class="sim-toggles">
+                    <label class="sim-toggle-lbl"><span>Node Labels</span><input id="chkLabels" type="checkbox" checked /></label>
+                    <label class="sim-toggle-lbl"><span>Arrows</span><input id="chkArrows" type="checkbox" checked /></label>
+                    <label class="sim-toggle-lbl"><span>Hide Unaware</span><input id="chkHideUnaware" type="checkbox" /></label>
+                  </div>
+                </div>
+                <div class="sim-actions">
+                  <button id="btnGraphFit" class="btn">Fit</button>
+                  <button id="btnGraphReheat" class="btn">Reheat</button>
+                  <button id="btnGraphUnpin" class="btn">Unpin</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Center Drafting Canvas -->
+          <div class="canvas-column">
+            <div class="drafting-stage" id="draftingStage">
+              <div class="canvas-docs-control">
+                <a id="btnDocsLink" href="/ui/docs.html" target="_blank" rel="noopener" title="Chronicle Documentation" aria-label="Open Chronicle Documentation">?</a>
+              </div>
+              <div class="canvas-zoom-controls">
+                <button id="btnZoomIn" title="Zoom in">+</button>
+                <button id="btnZoomOut" title="Zoom out">−</button>
+                <button id="btnZoomReset" title="Fit to view" style="font-size:10px;">1:1</button>
+              </div>
+
+              <canvas id="graphCanvas"></canvas>
+
+              <div id="graphEmptyHint" class="empty-state hidden">
+                <div class="empty-card">
+                  <svg class="empty-diagram" width="56" height="44" viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="4" y="18" width="10" height="10"/>
+                    <rect x="42" y="6" width="10" height="10"/>
+                    <rect x="42" y="28" width="10" height="10"/>
+                    <path d="M14 23H28V11H42M28 23V33H42" stroke-dasharray="2 2"/>
+                  </svg>
+                  <h2 class="empty-heading">No nodes match current filters</h2>
+                  <p class="empty-desc">Switch the active preset back to All, or log a new character, location, faction, or secret onto the drafting table.</p>
+                  <div class="empty-actions">
+                    <button id="btnEmptyShowAll" class="btn">Switch to All</button>
+                    <button id="btnEmptyCreate" class="btn btn-primary">+ Create Node</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="graphTooltip" class="graph-tooltip hidden"></div>
+            </div>
+
+            <!-- Time-Travel Scrubber Bar (hidden until toggled) -->
+            <div id="timetravelBar" class="timetravel-bar hidden">
+              <span class="tt-badge">TIME TRAVEL</span>
+              <button id="btnTtPrev" class="btn btn-sm" title="Previous milestone">◀</button>
+              <input id="ttSlider" type="range" min="0" max="1" step="0.01" value="1" class="tt-slider" />
+              <button id="btnTtNext" class="btn btn-sm" title="Next milestone">▶</button>
+              <span id="ttReadout" class="tt-readout mono">ORD —</span>
+              <button id="btnTtDiff" class="btn btn-sm">Diff vs Present</button>
+              <button id="btnTtExit" class="btn btn-primary btn-sm">Return to Present</button>
+            </div>
+
+            <!-- Bottom Status Bar (32px) -->
+            <div class="canvas-status-bar">
+              <div class="legend-row" id="graphLegend">
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-npc)"></i>NPC</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-user)"></i>User</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-location)"></i>Location</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-faction)"></i>Faction</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-episode)"></i>Episode</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-fact)"></i>Fact</span>
+                <span class="legend-item"><i class="layer-sq" style="background:var(--c-thread)"></i>Thread</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <button id="btnToggleTimeTravel" class="btn btn-sm" style="padding:2px 8px; font-size:10.5px; font-family:var(--font-mono);" title="Inspect historical graph state &amp; diff">⏱ Time Travel</button>
+                <div class="status-metrics" id="statusMetrics">0 NODES · 0 EDGES · X:000 Y:000</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Docked Inspector Panel -->
+          <aside id="inspectorDrawer" class="inspector-panel hidden">
+            <div class="inspector-header">
+              <div style="min-width:0;">
+                <div id="drawerBadge" class="entity-tag">NODE</div>
+                <h2 id="drawerTitle" class="inspector-title">Inspector</h2>
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button id="btnFocusNode" class="btn-icon hidden" title="Center in Graph">◎</button>
+                <button id="btnCloseDrawer" class="btn-icon" title="Close inspector">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="drawerBody" class="inspector-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TIMELINE -->
+      <section id="view-timeline" class="tab-panel view-pane">
+        <div class="scroll-view">
+          <div class="container-narrow">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input id="timelineSearch" class="field-input" style="max-width:440px;" type="search" placeholder="Filter episodes by summary, keywords, date, location, or quote…" />
+                <select id="timelineOrder" class="field-select" style="width:185px;">
+                  <option value="desc">Newest First</option>
+                  <option value="asc">Chronological (Oldest First)</option>
+                </select>
+              </div>
+              <button id="btnTimelineAdd" class="btn btn-primary">+ New Episode</button>
+            </div>
+            <div id="timelineList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: KNOWLEDGE MATRIX -->
+      <section id="view-matrix" class="tab-panel view-pane">
+        <div class="scroll-view">
+          <div class="container-wide">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input id="matrixSearch" class="field-input" style="max-width:260px;" type="search" placeholder="Filter facts &amp; secrets…" />
+                <div id="matrixFilterGroup" class="filter-group"></div>
+              </div>
+              <button id="btnMatrixAddFact" class="btn btn-primary">+ New Fact / Secret</button>
+            </div>
+            <div id="matrixTableWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: REVIEW & TRACKERS -->
+      <section id="view-review" class="tab-panel view-pane">
+        <div class="split-view">
+          <div class="split-col">
+            <div class="split-col-header">
+              <div>
+                <h2 class="col-heading">Pending Review Queue</h2>
+                <p class="col-sub">Hard locks, fact contradictions, &amp; large timeskips</p>
+              </div>
+              <span id="reviewColCount" class="tab-count">0</span>
+            </div>
+            <div id="reviewQueueList" class="split-col-body"></div>
+          </div>
+
+          <div class="split-col">
+            <div class="split-col-header">
+              <div>
+                <h2 class="col-heading">World Trackers &amp; Clock</h2>
+                <p class="col-sub">In-world calendar, scene, P-Day &amp; custom trackers</p>
+              </div>
+              <button id="btnOpenClockModal2" class="btn btn-sm">Edit Clock / Calendar</button>
+            </div>
+            <div id="trackersSection" class="split-col-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: WORLDS & LAB (Phase 4) -->
+      <section id="view-power" class="tab-panel view-pane">
+        <div class="scroll-view">
+          <div class="container-wide power-stack">
+            <div class="tracker-card">
+              <div class="split-col-header" style="padding:0 0 12px; margin-bottom:12px; background:transparent;">
+                <div>
+                  <h2 class="col-heading">01 / Hierarchical Consolidation</h2>
+                  <p class="col-sub">Roll up raw episodes into Arcs &amp; Sagas (non-destructive)</p>
+                </div>
+                <button id="btnRunConsolidation" class="btn btn-primary btn-sm">Consolidate Now</button>
+              </div>
+              <div id="powerConsolidationsBody" class="form-stack"></div>
+            </div>
+
+            <div class="tracker-card">
+              <div class="split-col-header" style="padding:0 0 12px; margin-bottom:12px; background:transparent;">
+                <div>
+                  <h2 class="col-heading">02 / Shared Worlds</h2>
+                  <p class="col-sub">Canonical entity/fact/calendar registry across chats</p>
+                </div>
+                <span id="powerWorldBadge" class="entity-chip mono">Unlinked</span>
+              </div>
+              <div id="powerWorldsBody" class="form-stack"></div>
+            </div>
+
+            <div class="tracker-card">
+              <div class="split-col-header" style="padding:0 0 12px; margin-bottom:12px; background:transparent;">
+                <div>
+                  <h2 class="col-heading">03 / Off-Screen World Simulation</h2>
+                  <p class="col-sub">Opt-in NPC &amp; faction agendas with strict daily tick budget</p>
+                </div>
+                <button id="btnTickWorldSim" class="btn btn-primary btn-sm">Run Daily Tick</button>
+              </div>
+              <div id="powerWorldSimBody" class="power-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Docked Archivist AI Agent Side Panel -->
+      <aside id="agentDrawer" class="agent-panel hidden" aria-label="Archivist AI Agent">
+        <div class="agent-header">
+          <div style="min-width:0;">
+            <div class="entity-tag" style="color:var(--accent); border-color:rgba(217,78,42,0.45);">ARCHIVIST AGENT</div>
+            <div id="agentModelBadge" class="agent-model-badge mono">Not configured</div>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button id="btnAgentSettings" class="btn-icon" title="Agent API &amp; Prompt Settings">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+            <button id="btnAgentClear" class="btn-icon" title="Clear Agent conversation">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+              </svg>
+            </button>
+            <button id="btnAgentClose" class="btn-icon" title="Close Agent panel">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="agent-quick-row">
+          <button class="btn btn-sm" data-agent-quick="duplicates">Audit Duplicates</button>
+          <button class="btn btn-sm" data-agent-quick="continuity">Check Continuity</button>
+          <button class="btn btn-sm" data-agent-quick="briefing">Story Briefing</button>
+        </div>
+
+        <div id="agentMessages" class="agent-messages"></div>
+
+        <div class="agent-composer">
+          <input id="agentCardFileInput" type="file" accept=".png,.json,image/png,application/json" class="hidden" />
+          <div id="agentAttachmentBar" class="agent-attach-bar hidden"></div>
+          <textarea id="agentInput" class="field-input" rows="2" placeholder="Ask about lore, check continuity, attach a Card (.png/.json), or request edits (Enter to send)…"></textarea>
+          <div class="agent-composer-bar">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <button id="btnAgentAttachCard" class="btn btn-xs" type="button" title="Attach Character Card (.png / .json) or Lorebook (.json)">+ Card</button>
+              <span id="agentRouteHint" class="mono muted">On-demand · Ready</span>
+            </div>
+            <button id="btnAgentSend" class="btn btn-primary btn-sm">Send</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL: AUTH -->
+  <div id="authModal" class="modal-scrim hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Connect to Chronicle Server</h3>
+        <button class="btn-icon modal-close" data-close="authModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="form-label" for="authBaseUrl">API Base URL</label>
+          <input id="authBaseUrl" type="text" class="field-input mono" placeholder="http://127.0.0.1:8787" />
+        </div>
+        <div>
+          <label class="form-label" for="authToken">Bearer Token</label>
+          <input id="authToken" type="password" class="field-input" placeholder="Leave empty if server has no token" />
+        </div>
+        <div id="authError" class="error-box hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="authModal">Cancel</button>
+        <button id="btnAuthSave" class="btn btn-primary">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE NODE -->
+  <div id="createModal" class="modal-scrim hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Create Memory Node</h3>
+        <button class="btn-icon modal-close" data-close="createModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="form-label" for="createKindSelect">Node Type</label>
+          <select id="createKindSelect" class="field-select">
+            <option value="entity">Entity (NPC / Location / Faction / Item)</option>
+            <option value="episode">Episode (Event / Memory)</option>
+            <option value="fact">Fact / Secret</option>
+            <option value="thread">Thread / Quest</option>
+          </select>
+        </div>
+        <div id="createFormFields" class="form-stack"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="createModal">Cancel</button>
+        <button id="btnCreateSubmit" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOCK & CALENDAR -->
+  <div id="clockModal" class="modal-scrim hidden">
+    <div class="modal-dialog wide-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">World Clock &amp; Calendar Authority</h3>
+        <button class="btn-icon modal-close" data-close="clockModal">✕</button>
+      </div>
+      <div id="clockModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="clockModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MERGE ENTITY -->
+  <div id="mergeModal" class="modal-scrim hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Merge Duplicate Entity</h3>
+        <button class="btn-icon modal-close" data-close="mergeModal">✕</button>
+      </div>
+      <div id="mergeModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="mergeModal">Cancel</button>
+        <button id="btnMergeConfirm" class="btn btn-danger">Merge &amp; Delete Source</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CHAT -->
+  <div id="deleteChatModal" class="modal-scrim hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Delete Chat Memory Database</h3>
+        <button class="btn-icon modal-close" data-close="deleteChatModal">✕</button>
+      </div>
+      <div id="deleteChatModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="deleteChatModal">Cancel</button>
+        <button id="btnDeleteChatConfirm" class="btn btn-danger">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TIME-TRAVEL DIFF -->
+  <div id="diffModal" class="modal-scrim hidden">
+    <div class="modal-dialog wide-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Historical State Diff</h3>
+        <button class="btn-icon modal-close" data-close="diffModal">✕</button>
+      </div>
+      <div id="diffModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="diffModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TOKEN USAGE BREAKDOWN -->
+  <div id="usageModal" class="modal-scrim hidden">
+    <div class="modal-dialog wide-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Chronicle LLM Token Usage</h3>
+        <button class="btn-icon modal-close" data-close="usageModal">✕</button>
+      </div>
+      <div id="usageModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnUsageRefresh" class="btn">Refresh</button>
+        <button class="btn modal-close" data-close="usageModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-host"></div>
+
+  <!-- MODAL: AGENT SETTINGS -->
+  <div id="agentSettingsModal" class="modal-scrim hidden">
+    <div class="modal-dialog wide-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">Archivist Agent Settings (Browser Local)</h3>
+        <button class="btn-icon modal-close" data-close="agentSettingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inline-row">
+          <select id="agentPresetSelect" class="field-select" style="flex:1;"></select>
+          <button id="btnAgentPresetAdd" class="btn btn-sm">+ New Preset</button>
+          <button id="btnAgentPresetDel" class="btn btn-sm btn-danger">Delete Preset</button>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="form-label" for="agentPresetName">Preset Name</label>
+            <input id="agentPresetName" type="text" class="field-input" placeholder="e.g. OpenRouter DeepSeek" />
+          </div>
+          <div>
+            <label class="form-label" for="agentRouteMode">Execution Route</label>
+            <select id="agentRouteMode" class="field-select">
+              <option value="auto">Auto (Server Proxy for Cloud, Browser Direct for Local PC)</option>
+              <option value="server">Server Proxy (Chronicle backend calls LLM — avoids CORS)</option>
+              <option value="browser">Browser Direct (PC browser calls LLM directly)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="agentBaseUrl">OpenAI-Compatible Base URL</label>
+          <input id="agentBaseUrl" type="text" class="field-input mono" placeholder="https://openrouter.ai/api/v1 or http://127.0.0.1:1234/v1" />
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="form-label" for="agentModelId">Model ID</label>
+            <input id="agentModelId" type="text" class="field-input mono" placeholder="e.g. deepseek/deepseek-chat or openai/gpt-4o-mini" />
+          </div>
+          <div>
+            <label class="form-label" for="agentMaxSteps">Max Tool Steps (1–10)</label>
+            <input id="agentMaxSteps" type="number" min="1" max="10" class="field-input mono" value="5" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="agentApiKey">API Key (Stored in browser localStorage only)</label>
+          <input id="agentApiKey" type="password" class="field-input" placeholder="Optional for local LM Studio / Ollama" />
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label class="form-label" for="agentSystemPrompt" style="margin:0;">Custom Agent System Prompt (Empty = Server Default)</label>
+            <div style="display:flex; gap:6px;">
+              <button id="btnAgentLoadPrompt" class="btn btn-xs" type="button">Load Default</button>
+              <button id="btnAgentRestorePrompt" class="btn btn-xs" type="button">Restore Default</button>
+            </div>
+          </div>
+          <textarea id="agentSystemPrompt" class="field-input mono" rows="6" placeholder="Leave blank to use Chronicle Archivist built-in system prompt..."></textarea>
+        </div>
+        <div class="muted">Zero background calls: Agent runs only when you send a message or click a Quick Action. Write tools always pause as Action Plans requiring your approval.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn modal-close" data-close="agentSettingsModal">Cancel</button>
+        <button id="btnAgentSettingsSave" class="btn btn-primary">Save Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/ui/app.js?v=0.5.11"></script>
+</body>
+</html>

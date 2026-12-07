@@ -1,0 +1,31 @@
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+
+# Local runtime state & SQLite databases
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+.tmp_test*
+
+# Packaging & build artifacts
+dist/
+build/
+*.egg-info/
+
+# Editor / OS clutter & logs
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

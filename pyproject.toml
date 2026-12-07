@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chronicle-memory"
+version = "0.4.0"
+description = "Chronicle — Event-Sourced Knowledge Graph Memory System for SillyTavern & TauriTavern"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.5.0",
+    "httpx>=0.27.0",
+    "rapidfuzz>=3.9.0",
+    "tiktoken>=0.8.0",
+    "numpy>=2.0.0",
+    "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+chronicle-bootstrap = "cli.chronicle_bootstrap:app"
+chronicle-eval = "cli.chronicle_eval:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/chronicle", "cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

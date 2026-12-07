@@ -1,0 +1,11 @@
+# Example Cloudflare Tunnel ingress rule for exposing Chronicle over HTTPS.
+# Merge into your ~/.cloudflared/config.yml and add the DNS CNAME:
+#   cloudflared tunnel route dns <tunnel-name> chronicle.example.com
+
+tunnel: <YOUR_CLOUDFLARE_TUNNEL_UUID>
+credentials-file: /etc/cloudflared/<YOUR_CLOUDFLARE_TUNNEL_UUID>.json
+protocol: http2
+ingress:
+  - hostname: chronicle.example.com
+    service: http://127.0.0.1:8787
+  - service: http_status:404

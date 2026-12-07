@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicle Documentation — Studio &amp; Extension Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ui/styles.css?v=0.5.11" />
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow: auto;
+      scroll-behavior: smooth;
+    }
+
+    .docs-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding-right: 16px;
+    }
+
+    .docs-chrome-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .docs-layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      padding: 28px 24px 72px;
+    }
+
+    .docs-toc {
+      position: sticky;
+      top: 72px;
+      align-self: start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 16px 14px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+
+    .docs-toc-head {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .docs-toc nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .docs-toc a {
+      display: block;
+      padding: 6px 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 12.5px;
+      border-left: 2px solid transparent;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .docs-toc a:hover,
+    .docs-toc a.active {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-left-color: var(--accent);
+    }
+
+    .docs-content {
+      min-width: 0;
+    }
+
+    .docs-hero {
+      background:
+        radial-gradient(circle, rgba(237, 232, 223, 0.045) 1px, transparent 1px) 0 0 / 18px 18px,
+        var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+
+    .docs-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .docs-hero h1 {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .docs-hero p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 72ch;
+    }
+
+    .docs-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .docs-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+
+    .docs-section {
+      scroll-margin-top: 68px;
+      margin-bottom: 34px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .docs-section:last-child {
+      border-bottom: none;
+    }
+
+    .docs-section h2 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .docs-section h2 .sec-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .docs-section h3 {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 18px 0 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .docs-section p {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.68;
+      margin-bottom: 10px;
+      max-width: 78ch;
+    }
+
+    .docs-section ul,
+    .docs-section ol {
+      margin: 8px 0 14px 20px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.68;
+      max-width: 76ch;
+    }
+
+    .docs-section li + li {
+      margin-top: 5px;
+    }
+
+    .docs-section strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .docs-section code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      color: var(--text-primary);
+    }
+
+    .docs-pre {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin: 10px 0 16px;
+      overflow-x: auto;
+      color: var(--text-primary);
+      white-space: pre;
+    }
+
+    .docs-callout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 12px 15px;
+      margin: 12px 0 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .docs-callout strong {
+      color: var(--text-primary);
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .docs-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .docs-card-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .docs-card p {
+      font-size: 12.5px;
+      margin-bottom: 0;
+    }
+
+    .docs-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 10px 0 16px;
+    }
+
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      font-size: 12.5px;
+    }
+
+    .docs-table th,
+    .docs-table td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .docs-table th {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+    }
+
+    .docs-table td {
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .docs-table td:first-child {
+      color: var(--text-primary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .docs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 900px) {
+      .docs-layout {
+        grid-template-columns: 1fr;
+        padding: 18px 16px 48px;
+      }
+      .docs-toc {
+        position: static;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="docs-chrome">
+    <div style="display:flex; align-items:center; height:100%;">
+      <a class="chrome-cell brand-cell" href="/ui/" style="text-decoration:none;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M8 1L14.5 8L8 15L1.5 8L8 1Z" stroke="#D94E2A"/>
+          <path d="M8 1V15" stroke="#D94E2A" stroke-opacity="0.5"/>
+          <rect x="6.5" y="6.5" width="3" height="3" fill="#EDE8DF" stroke="none"/>
+        </svg>
+        <span class="brand-title">Chronicle Studio</span>
+      </a>
+      <div class="docs-chrome-meta">
+        <span>DOCUMENTATION</span>
+        <span>v0.5.11</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a href="/ui/" class="btn btn-primary" style="text-decoration:none;">← Back to Studio</a>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-toc" aria-label="Table of Contents">
+      <div class="docs-toc-head">Reference Index</div>
+      <nav>
+        <a href="#overview">01 / Overview &amp; Architecture</a>
+        <a href="#local-setup">02 / Local PC Quickstart</a>
+        <a href="#remote-vps">03 / Optional VPS Deployment</a>
+        <a href="#extension-settings">04 / Extension Settings</a>
+        <a href="#activation-seeding">05 / Per-Chat Opt-In &amp; Card Seed</a>
+        <a href="#studio-guide">06 / Chronicle Studio Guide</a>
+        <a href="#slash-ooc">07 / Slash Commands &amp; OOC</a>
+        <a href="#env-vars">08 / Environment Variables</a>
+        <a href="#api-reference">09 / REST API Summary</a>
+        <a href="#troubleshooting">10 / Troubleshooting</a>
+      </nav>
+    </aside>
+
+    <main class="docs-content">
+      <section class="docs-hero">
+        <div class="docs-kicker">Event-Sourced Long-Term Roleplay Memory</div>
+        <h1>Chronicle Memory System</h1>
+        <p>
+          Chronicle replaces brittle flat chat summaries with an auditable, event-sourced knowledge graph backed by SQLite WAL, FTS5 lexical search, optional semantic vector embeddings, and epistemic fact tracking. It works <strong>100% locally on your own PC</strong> (<code>http://127.0.0.1:8787</code>) or on a self-hosted remote server.
+        </p>
+        <div class="docs-pills">
+          <span class="docs-pill">SQLite WAL + FTS5</span>
+          <span class="docs-pill">Event-Sourced Ops Log</span>
+          <span class="docs-pill">Anti-Omniscience Isolation</span>
+          <span class="docs-pill">Gapless Prompt Trimming</span>
+          <span class="docs-pill">Visual Tag Locks</span>
+          <span class="docs-pill">Local-First or VPS</span>
+        </div>
+      </section>
+
+      <section id="overview" class="docs-section">
+        <h2><span class="sec-num">01</span> Overview &amp; Architecture</h2>
+        <p>
+          Every state change in a roleplay chat is recorded as an immutable operation (<code>ops</code> row) linked to source message evidence, then deterministically projected into materialized views: entities, aliases, locked visual/persona fields, chronological episodes, secret/restricted facts with per-NPC epistemic stances, directional relationships, open quest threads, and hierarchical Arc/Saga consolidations.
+        </p>
+        <div class="docs-grid">
+          <div class="docs-card">
+            <div class="docs-card-title">SillyTavern Extension</div>
+            <p>Watches only chats you explicitly enroll, syncs manifests, injects bounded <code>[CHRONICLE MEMORY]</code> blocks before generation, runs Gapless Trim, and relays local extraction jobs.</p>
+          </div>
+          <div class="docs-card">
+            <div class="docs-card-title">FastAPI Backend &amp; SQLite</div>
+            <p>Validates extractor ops against evidence, blocks ungrounded hallucinations, detects contradictions into a Review Queue, fuses vector + FTS5 + graph retrieval, and tracks token usage.</p>
+          </div>
+          <div class="docs-card">
+            <div class="docs-card-title">Chronicle Studio</div>
+            <p>Built-in web UI at <code>/ui/</code> featuring interactive Force Graph, Timeline &amp; Arcs, Knowledge Matrix, Review Queue, Time Travel diffs, World Sim agendas, and the Archivist Agent.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="local-setup" class="docs-section">
+        <h2><span class="sec-num">02</span> Local PC Quickstart (Default)</h2>
+        <p>
+          Running everything on one machine requires no VPS, no Cloudflare tunnel, and no bearer token unless you expose the server publicly.
+        </p>
+        <h3>1. Start the Chronicle Backend</h3>
+        <div class="docs-pre">git clone https://github.com/nameisalice/Chronicle.git
+cd Chronicle
+cp .env.example .env
+
+# Option A: uv (recommended)
+uv sync
+uv run uvicorn chronicle.api.main:app --host 127.0.0.1 --port 8787
+
+# Option B: standard Python 3.12+ venv
+python -m venv .venv
+.venv\Scripts\activate      # Windows  (or: source .venv/bin/activate on Linux/macOS)
+pip install -e .
+uvicorn chronicle.api.main:app --host 127.0.0.1 --port 8787</div>
+        <p>
+          Open <code>http://127.0.0.1:8787/ui/</code> in your browser to open Chronicle Studio, or check <code>http://127.0.0.1:8787/health</code>.
+        </p>
+        <h3>2. Point an Extractor LLM (Local or Cloud)</h3>
+        <ul>
+          <li><strong>LM Studio / Ollama / llama.cpp:</strong> Start an OpenAI-compatible local server (e.g. LM Studio on <code>http://127.0.0.1:1234</code>). Keep <strong>Extractor Relay</strong> checked in the extension.</li>
+          <li><strong>Cloud Gateway (OpenRouter / DeepSeek / etc.):</strong> Paste the gateway URL into <strong>Extractor URL</strong> and paste your key into <strong>Extractor API Key</strong>.</li>
+        </ul>
+        <h3>3. Optional Local Embeddings Server</h3>
+        <p>
+          Chronicle works cleanly with FTS5 lexical + graph matching even if no embedding server is running. To enable hybrid vector retrieval, point <code>CHRONICLE_EMBED_URL</code> in <code>.env</code> to a local <code>llama-server</code> or Ollama embeddings endpoint (default: <code>http://127.0.0.1:8118/v1/embeddings</code>).
+        </p>
+        <h3>4. Install the SillyTavern / TauriTavern Extension</h3>
+        <p>
+          Copy the <code>extension/</code> folder into your SillyTavern user extensions directory as <code>chronicle-memory</code> (for example <code>data/default-user/extensions/chronicle-memory/</code>), reload SillyTavern, and open <strong>Extensions &rarr; Chronicle Memory</strong>. The default <strong>Chronicle Server URL</strong> is already set to <code>http://127.0.0.1:8787</code>.
+        </p>
+      </section>
+
+      <section id="remote-vps" class="docs-section">
+        <h2><span class="sec-num">03</span> Optional Remote / VPS Setup</h2>
+        <p>
+          If you want persistent memory shared across devices or a Linux host:
+        </p>
+        <ol>
+          <li>Deploy the backend behind HTTPS (for example Cloudflare Tunnel, Caddy, or Nginx) and set a strong random <code>CHRONICLE_API_TOKEN</code> in <code>.env</code>.</li>
+          <li>In SillyTavern's extension drawer, change <strong>Chronicle Server URL</strong> from <code>http://127.0.0.1:8787</code> to <code>https://your-chronicle.example.com</code> and enter the matching <strong>Bearer Token</strong>.</li>
+          <li>Keep <strong>Extractor Relay</strong> enabled if you want your local GPU/LM Studio on your PC to extract jobs while saving results to the remote DB, or enable <code>CHRONICLE_VPS_EXTRACTOR_ENABLED=true</code> in <code>.env</code> for server-side fallback processing.</li>
+        </ol>
+      </section>
+
+      <section id="extension-settings" class="docs-section">
+        <h2><span class="sec-num">04</span> Extension Settings Reference</h2>
+        <p>Every toggle and input in <strong>Extensions &rarr; Chronicle Memory</strong> also carries a hover <code>?</code> badge matching this table:</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead>
+              <tr><th>Setting</th><th>Default</th><th>What It Controls</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Enable</td><td><code>true</code></td><td>Master switch for the extension. Individual chats still remain dormant until you opt them in via <strong>+ Enable for This Chat</strong>.</td></tr>
+              <tr><td>Gapless Trim</td><td><code>true</code></td><td>Hides messages already marked <code>extracted</code> in Chronicle from the live prompt while keeping settled/unextracted turns intact so no gap exists.</td></tr>
+              <tr><td>Extractor Relay</td><td><code>true</code></td><td>Processes pending extraction jobs through your browser against Extractor URL. Ideal for local PC GPUs paired with either local or remote Chronicle servers.</td></tr>
+              <tr><td>Linter</td><td><code>true</code></td><td>Runs post-reply checks (<code>/v1/lint</code>) for continuity drift, off-scene secret leaks, and visual lock mismatches.</td></tr>
+              <tr><td>Slim Output</td><td><code>false</code></td><td>Appends a prompt instruction discouraging the roleplay model from echoing Chronicle status headers into its prose.</td></tr>
+              <tr><td>Rewrite Image Tags</td><td><code>false</code></td><td>Rewrites OOC/ComfyUI image tags using Chronicle's locked visual descriptions before image generation.</td></tr>
+              <tr><td>Chronicle Server URL</td><td><code>http://127.0.0.1:8787</code></td><td>Base URL of the Chronicle FastAPI backend (local machine or HTTPS remote VPS).</td></tr>
+              <tr><td>Bearer Token</td><td><em>empty</em></td><td>Must match <code>CHRONICLE_API_TOKEN</code> on your backend whenever server authentication is enabled.</td></tr>
+              <tr><td>Extractor URL</td><td><code>http://127.0.0.1:1234</code></td><td>OpenAI-compatible base URL (<code>/v1</code> added automatically) for LM Studio, Ollama, or OpenRouter.</td></tr>
+              <tr><td>Extractor Model</td><td><code>google/gemma-3n-e4b</code></td><td>Model identifier passed to your Extractor URL when structuring chat chunks into ops JSON.</td></tr>
+              <tr><td>Extractor API Key</td><td><em>empty</em></td><td>Optional bearer key for cloud extractors. Leave blank for local LM Studio / Ollama.</td></tr>
+              <tr><td>ComfyUI URL</td><td><code>http://127.0.0.1:8188</code></td><td>Shown when Extractor URL points to localhost; used for optional OOC image tag helpers.</td></tr>
+              <tr><td>Token Budget</td><td><code>1000</code></td><td>Maximum token budget for the injected <code>[CHRONICLE MEMORY]</code> block per generation (400&ndash;1800).</td></tr>
+              <tr><td>Min Live Msgs</td><td><code>16</code></td><td>Minimum recent messages always kept verbatim in context regardless of trim state.</td></tr>
+              <tr><td>Trim Stride</td><td><code>10</code></td><td>Message step size when advancing trim boundaries to preserve upstream KV prompt cache hits.</td></tr>
+              <tr><td>Settled Lag (turns)</td><td><code>1</code></td><td>Newest N messages held back before extraction so you can edit or swipe replies first.</td></tr>
+              <tr><td>Chunk Size (msgs)</td><td><code>8</code></td><td>Number of settled messages bundled into one extraction job.</td></tr>
+              <tr><td>Retrieve Timeout (ms)</td><td><code>5000</code></td><td>Max wait before falling back to cached memory so chat generation never stalls.</td></tr>
+              <tr><td>Extractor Prompt Preset</td><td><em>Built-in</em></td><td>Click <strong>Load Default</strong> to inspect or customize the extraction system prompt; click <strong>Restore Default</strong> to revert.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="activation-seeding" class="docs-section">
+        <h2><span class="sec-num">05</span> Per-Chat Opt-In &amp; Card / Lorebook Seeding</h2>
+        <div class="docs-callout">
+          <strong>Why manual opt-in?</strong> Utility cards such as Character Card Creators or prompt testers run in normal SillyTavern rooms. Keeping chats opt-in prevents utility sessions from polluting your Chronicle database.
+        </div>
+        <h3>Standard Workflow</h3>
+        <ol>
+          <li>Import or select a character card and enter a chat room.</li>
+          <li>Send at least <strong>1 real message</strong> (so SillyTavern assigns a persistent chat file beyond the greeting card).</li>
+          <li>Click <strong>+ Enable for This Chat</strong> in the top bar popup or extension panel to enroll that chat.</li>
+        </ol>
+        <h3>Instant Card &amp; Lorebook Seeding (Scan Card)</h3>
+        <p>
+          Instead of waiting for dozens of messages to establish initial NPCs, locations, starting relationships, and visual descriptions, click <strong>Scan Card</strong> in the extension (or upload a Character Card JSON / PNG inside Studio's Agent Card Seed modal). Chronicle parses the card fields and active World Info / Lorebook entries into a structured preview, lets you review &amp; edit, and commits them directly to the graph.
+        </p>
+      </section>
+
+      <section id="studio-guide" class="docs-section">
+        <h2><span class="sec-num">06</span> Chronicle Studio Guide</h2>
+        <p>Open Studio from the extension's <strong>Graph Studio &#8599;</strong> button or browse directly to <code>/ui/</code>.</p>
+        <ul>
+          <li><strong>Graph View:</strong> Interactive force-directed map of NPCs, player, locations, factions, items, episodes, facts, and quest threads. Includes semantic presets (Social, World, Secrets, All), layer toggles, node search, zoom/reset controls, and full inspector editing (aliases, hard/soft field locks, entity merge).</li>
+          <li><strong>Timeline &amp; Consolidations:</strong> Chronological stream of extracted episodes plus non-destructive hierarchical <strong>Arc</strong> and <strong>Saga</strong> summaries for ultra-long stories.</li>
+          <li><strong>Knowledge Matrix:</strong> Explicit <code>knows</code>, <code>suspects</code>, <code>believes_false</code>, and <code>unaware</code> grid per secret/restricted fact so off-scene NPCs never hallucinate secrets they have not learned.</li>
+          <li><strong>Review &amp; Trackers:</strong> Pending review queue for hard-lock overrides or detected contradictions, plus manual overrides for in-game World Clock and entity locations, alongside dead-letter failed-job inspection.</li>
+          <li><strong>Time Travel Scrubber:</strong> Read-only historical snapshot reconstruction at any message ordinal (<code>ord</code>) with entity/relation/episode diffs between two points.</li>
+          <li><strong>Archivist Agent &amp; Token Usage:</strong> Built-in AI archivist drawer that inspects your graph with read-only tools and proposes reviewable Action Plans (merge duplicates, fix spellings, set clock/calendar from RP headers, edit fields) without mutating data until you click <strong>Apply Selected</strong>. Top bar also shows exact vs estimated Chronicle-only token consumption.</li>
+        </ul>
+      </section>
+
+      <section id="slash-ooc" class="docs-section">
+        <h2><span class="sec-num">07</span> Slash Commands &amp; OOC Directives</h2>
+        <h3>SillyTavern Slash Command: <code>/mem</code></h3>
+        <div class="docs-pre">/mem enable           # Enroll the active chat into Chronicle
+/mem disable          # Unenroll the active chat (keeps server data intact)
+/mem status           # Show sync, queue, entity, and token stats
+/mem inspect          # Print the last retrieved [CHRONICLE MEMORY] block
+/mem sync             # Force full manifest sync + harvester run
+/mem extract          # Trigger immediate extraction relay cycle
+/mem visual &lt;name&gt;    # Compile locked positive/negative visual tags for a character
+/mem time YYYY-MM-DD HH:MM   # Manually override in-game World Clock</div>
+        <h3>In-Chat OOC Directives</h3>
+        <ul>
+          <li><code>[OOC: GENERATE IMAGE &lt;Name&gt;]</code> &mdash; Switches retrieval into visual-lock mode (returns locked appearance tags without episodic clutter). Utility image turns are auto-skipped from narrative extraction.</li>
+          <li><code>[OOC: RECAP ...]</code> &mdash; Pulls broader Arc/Saga summaries and chronological episodes for story recaps.</li>
+          <li><code>[OOC: ...]</code> personality/appearance notes &mdash; Automatically extracted with a <code>soft</code> lock so casual narration does not overwrite author directives.</li>
+        </ul>
+      </section>
+
+      <section id="env-vars" class="docs-section">
+        <h2><span class="sec-num">08</span> Backend Environment Variables (<code>.env</code>)</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead>
+              <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>CHRONICLE_DB_PATH</code></td><td><code>data/chronicle.db</code></td><td>SQLite database file path (WAL mode + FTS5).</td></tr>
+              <tr><td><code>CHRONICLE_HOST</code> / <code>PORT</code></td><td><code>127.0.0.1</code> / <code>8787</code></td><td>Uvicorn bind host and port.</td></tr>
+              <tr><td><code>CHRONICLE_API_TOKEN</code></td><td><em>empty</em></td><td>Optional Bearer secret protecting all <code>/v1/*</code> endpoints.</td></tr>
+              <tr><td><code>CHRONICLE_EMBED_URL</code></td><td><code>http://127.0.0.1:8118/v1/embeddings</code></td><td>OpenAI-compatible embeddings endpoint for semantic recall.</td></tr>
+              <tr><td><code>CHRONICLE_EMBED_MODEL</code></td><td><code>embeddinggemma-2</code></td><td>Embedding model ID sent to <code>CHRONICLE_EMBED_URL</code>.</td></tr>
+              <tr><td><code>CHRONICLE_EMBED_DIM</code></td><td><code>768</code></td><td>Vector dimension expected in BLOB embeddings.</td></tr>
+              <tr><td><code>CHRONICLE_CORS_ORIGINS</code></td><td>Tauri / localhost origins</td><td>Comma-separated allowed browser/WebView origins.</td></tr>
+              <tr><td><code>CHRONICLE_RERANKER_MODE</code></td><td><code>off</code></td><td>Retrieval reranker: <code>off</code>, <code>hybrid_lexical</code>, or <code>remote_http</code>.</td></tr>
+              <tr><td><code>CHRONICLE_VPS_EXTRACTOR_ENABLED</code></td><td><code>false</code></td><td>Set <code>true</code> only if the backend should autonomously process stale jobs.</td></tr>
+              <tr><td><code>CHRONICLE_AGENT_ALLOW_PRIVATE_URLS</code></td><td><code>true</code></td><td>Allow Archivist Agent &amp; VPS worker to call localhost/LAN LLM endpoints.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="api-reference" class="docs-section">
+        <h2><span class="sec-num">09</span> Key REST API Endpoints</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead>
+              <tr><th>Endpoint</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>GET /health</code></td><td>Unauthenticated server health check.</td></tr>
+              <tr><td><code>GET /ui/</code> &amp; <code>/ui/docs.html</code></td><td>Chronicle Studio web application and this documentation page.</td></tr>
+              <tr><td><code>POST /v1/sync</code></td><td>Incremental/full manifest sync, swipe/delete rollback, header clock/visual harvesting, job queueing.</td></tr>
+              <tr><td><code>POST /v1/retrieve</code></td><td>Fuses vector, FTS5, relation, thread, and epistemic awareness constraints within token budget + computes gapless trim.</td></tr>
+              <tr><td><code>POST /v1/jobs/claim</code> &amp; <code>/result</code></td><td>Browser relay claims pending extraction chunks and submits validated ops + measured token usage.</td></tr>
+              <tr><td><code>GET /v1/chats/{id}/usage</code></td><td>Returns measured, estimated, model, and source breakdowns of Chronicle-only token consumption.</td></tr>
+              <tr><td><code>POST /v1/chats/{id}/seed/card/prepare|commit</code></td><td>Parses SillyTavern character cards + lorebooks into initial entities/relations/facts.</td></tr>
+              <tr><td><code>GET /v1/chats/{id}/graph</code></td><td>Full nodes/edges graph payload for Studio or external inspection.</td></tr>
+              <tr><td><code>POST /v1/chats/{id}/agent/chat|apply</code></td><td>Archivist Agent read-only audit loop and batch proposal application.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="troubleshooting" class="docs-section">
+        <h2><span class="sec-num">10</span> Troubleshooting</h2>
+        <ul>
+          <li><strong>Extension stays "Not Enrolled" in a new room:</strong> Send at least 1 real user/AI message first. SillyTavern does not finalize a persistent chat ID from the initial greeting alone.</li>
+          <li><strong>CORS or NetworkError connecting to local server from TauriTavern / ST:</strong> Make sure Chronicle is running on <code>127.0.0.1:8787</code> and check <code>CHRONICLE_CORS_ORIGINS</code> if accessing from a custom LAN IP or hostname.</li>
+          <li><strong>Jobs stay <code>pending</code> without extracting:</strong> Confirm <strong>Extractor Relay</strong> is checked, <strong>Extractor URL</strong> is reachable (e.g. LM Studio server started with CORS enabled), and <strong>Settled Lag</strong> turns have accumulated.</li>
+          <li><strong>SQLite legacy schema upgrade:</strong> Chronicle runs idempotent schema migrations automatically on startup (including renaming legacy columns on older databases without losing data).</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const links = Array.from(document.querySelectorAll(".docs-toc a"));
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+      const setActive = () => {
+        let cur = sections[0]?.id || "";
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= 120) cur = sec.id;
+        }
+        for (const a of links) {
+          a.classList.toggle("active", a.getAttribute("href") === `#${cur}`);
+        }
+      };
+      window.addEventListener("scroll", setActive, { passive: true });
+      setActive();
+    })();
+  </script>
+</body>
+</html>
