@@ -136,7 +136,7 @@ Chronicle intentionally avoids auto-enrolling chats so utility cards (Character 
 
 1. Import or open your character card in SillyTavern / TauriTavern.
 2. Send at least **1 real message** (greeting alone does not establish a persistent chat file).
-3. Click **+ Enable for This Chat** inside the brain-icon popup or the extension drawer (or run `/mem enable`).
+3. Click **+ Enable for This Chat** inside the Chronicle popup (accessible from the built-in wand menu `#extensionsMenu`, the optional Chat Top Bar brain icon if installed, or the **Extensions → Chronicle Memory** drawer) — or run `/mem enable`.
 
 ### Instant Card & Lorebook Seeding (`Scan Card`)
 
