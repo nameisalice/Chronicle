@@ -1033,12 +1033,16 @@ def test_card_seed_digest_prepare_commit_and_idempotency(tmp_path):
                 {"op": "entity.create", "ref": "new:p", "kind": "user", "canonical_name": "Player", "aliases": ["Me"]},
                 {"op": "entity.create", "ref": "new:e1", "kind": "npc", "canonical_name": "Elyndra", "aliases": ["Lyn", "Elyndra"]},
                 {"op": "entity.create", "ref": "new:e2", "kind": "npc", "canonical_name": "Elaria", "aliases": ["Lari"]},
+                {"op": "entity.create", "ref": "new:mira", "kind": "npc", "canonical_name": "Mira", "aliases": []},
                 {"op": "entity.create", "ref": "new:loc", "kind": "location", "canonical_name": "Silk Lantern"},
                 {"op": "entity.field.set", "entity": "new:e1", "path": "visual.summary", "value": "blonde hair override"},
                 {"op": "entity.field.set", "entity": "new:e2", "path": "visual.summary", "value": "twin silver hair, emerald eyes"},
                 {"op": "entity.field.set", "entity": "new:e2", "path": "bio.role", "value": "Hostess twin at the Silk Lantern."},
+                {"op": "entity.field.set", "entity": "new:mira", "path": "bio.role", "value": "Bookkeeper at the Silk Lantern."},
                 {"op": "relation.set", "a": "new:e2", "b": "new:p", "metric": "trust", "value": 15, "reason": "regular guest"},
+                {"op": "relation.set", "a": "new:mira", "b": "new:e2", "metric": "trust", "value": 60, "reason": "trusted colleague"},
                 {"op": "tracker.set", "key": "loc.new:e2", "value": "Silk Lantern"},
+                {"op": "tracker.set", "key": "loc.new:mira", "value": "new:loc"},
                 {"op": "episode.add", "summary_en": "Forbidden episode from card seed must be dropped."},
             ]
         }
@@ -1053,15 +1057,16 @@ def test_card_seed_digest_prepare_commit_and_idempotency(tmp_path):
     assert com["ok"] is True
     assert com["dropped_schema"] == 1
     assert com["skipped_hard_locked"] == 1
-    assert com["entities_seeded"] == 2  # Elaria + Silk Lantern (Player & Elyndra deduplicated)
-    assert com["relations_seeded"] == 1
+    assert com["entities_seeded"] == 3  # Elaria + Mira + Silk Lantern (Player & Elyndra deduplicated)
+    assert com["relations_seeded"] == 2
 
-    # Verify DB state: Elaria created with soft visual lock, Elyndra kept hard lock & gained alias 'Lyn', relation points to 'player'
+    # Verify DB state: Elaria & Mira created with resolved refs/locations/relations, Elyndra kept hard lock & gained alias 'Lyn'
     ents = {
         e["entity_id"]: e
         for e in client.get("/v1/chats/c_seed/entities", headers=headers).json()["entities"]
     }
     assert "npc_elaria" in ents
+    assert "npc_mira" in ents
     assert "location_silk_lantern" in ents
     assert "player" in ents
     assert len([k for k in ents if ents[k]["kind"] == "user"]) == 1
@@ -1078,5 +1083,26 @@ def test_card_seed_digest_prepare_commit_and_idempotency(tmp_path):
         "SELECT a, b, metric, value FROM relations WHERE chat_id='c_seed' AND a='npc_elaria' AND b='player'"
     ).fetchone()
     assert rel is not None and rel["value"] == 15.0
+    rel_mira = db.read().execute(
+        "SELECT a, b, metric, value FROM relations WHERE chat_id='c_seed' AND a='npc_mira' AND b='npc_elaria'"
+    ).fetchone()
+    assert rel_mira is not None and rel_mira["value"] == 60.0
+
+    # Verify tracker loc.new:mira & value new:loc resolved cleanly and appear in Graph edges without dangling new: refs
+    mira_loc = db.read().execute(
+        "SELECT key, value FROM trackers WHERE chat_id='c_seed' AND key='loc.npc_mira'"
+    ).fetchone()
+    assert mira_loc is not None and json.loads(mira_loc["value"]) == "location_silk_lantern"
+
+    graph = client.get("/v1/chats/c_seed/graph", headers=headers).json()
+    assert all(not n["ref_id"].startswith("new:") for n in graph["nodes"])
+    assert any(
+        e["type"] == "relation" and e["source"] == "entity:npc_mira" and e["target"] == "entity:npc_elaria"
+        for e in graph["edges"]
+    )
+    assert any(
+        e["type"] == "entity_location" and e["source"] == "entity:npc_mira" and e["target"] == "entity:location_silk_lantern"
+        for e in graph["edges"]
+    )
     assert db.read().execute("SELECT COUNT(*) FROM episodes WHERE chat_id='c_seed'").fetchone()[0] == 0
     db.close()

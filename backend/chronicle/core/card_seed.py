@@ -110,7 +110,8 @@ Rules:
 3. NEVER emit "episode.add", "time.set", or "time.advance". Cards represent starting setup, not played timeline history.
 4. Reuse existing entity IDs from the Cheat Sheet whenever an entity already exists. Always use the Cheat Sheet's user entity ID (e.g. "player") for {{user}} / protagonist — never create a duplicate user entity.
 5. Only emit "fact.add" when the card defines a concrete secret or strict knowledge boundary (who knows vs who is unaware). Leave ordinary public flavor lore in the card prompt.
-6. Only emit "thread.upsert" if the scenario starts with an explicit immediate objective or hook."""
+6. Only emit "thread.upsert" if the scenario starts with an explicit immediate objective or hook.
+7. Avoid isolated floating NPCs: whenever a character's workplace, home, faction hub, or starting place is stated in the card/lorebook, emit a "tracker.set" with key "loc.<entity_id_or_ref>" and value "<location_entity_id_or_ref>". Whenever an NPC has any stated or implied employment, family, leadership, friendship, or rivalry link (including staff working under player or another manager), emit at least one initial "relation.set" (trust/respect/affection/fear) connecting them to player or the relevant NPC."""
 
 
 def _unwrap_card_dict(raw: dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -452,6 +453,8 @@ async def commit_card_seed_result(
                 continue
 
             env.entity = eid
+            if env.ref:
+                seed_ref_map[env.ref] = eid
             existing_ents[eid] = (env.kind, canon or eid)
             envelopes.append(env)
             continue
@@ -485,6 +488,8 @@ async def commit_card_seed_result(
             for prefix in ("loc.", "preg.", "cycle."):
                 if key.startswith(prefix):
                     env.key = f"{prefix}{_remap(key[len(prefix):])}"
+                    if prefix == "loc." and isinstance(env.value, str):
+                        env.value = _remap(env.value)
                     break
             envelopes.append(env)
             continue
